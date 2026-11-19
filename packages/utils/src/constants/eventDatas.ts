@@ -58,7 +58,7 @@ export const eventData: Record<EventKey, EventData> = {
     name: "Geyser",
     index: 0,
     duration: 15,
-    offset: 0,
+    offset: 5,
     infographic: {
       by: "Clement",
       image:
@@ -71,7 +71,7 @@ export const eventData: Record<EventKey, EventData> = {
     name: "Grandma",
     index: 1,
     duration: 15,
-    offset: 30,
+    offset: 35,
     infographic: {
       by: "Clement",
       image:
