@@ -33,6 +33,8 @@ interface ShardInfo {
   /** ISO weekday numbers: Monday = 1 ... Sunday = 7 (matches Luxon's `weekday`). */
   noShardDays: number[];
   rewards: number;
+  // interval between last shard (3-4) varies between red shard types, other remains 6 hour
+  lastShardInterval?: Duration;
   areas: AreaKey[];
 }
 
@@ -46,6 +48,7 @@ const shardInfos: ShardInfo[] = [
   {
     offset: Duration.fromObject({ hours: 1, minutes: 40 }),
     noShardDays: [1, 2],
+    lastShardInterval: Duration.fromObject({ hour: 6 }),
     areas: [Areas.PRAIRIE_CAVE, Areas.FOREST_END, Areas.VALLEY_DREAMS, Areas.WASTELAND_GRAVEYARD, Areas.VAULT_JELLY],
     rewards: 2.0,
   },
@@ -53,6 +56,7 @@ const shardInfos: ShardInfo[] = [
   {
     offset: Duration.fromObject({ hours: 2, minutes: 20 }),
     noShardDays: [2, 3],
+    lastShardInterval: Duration.fromObject({ hour: 5 }),
     areas: [Areas.PRAIRIE_BIRD, Areas.FOREST_TREE, Areas.VALLEY_DREAMS, Areas.WASTELAND_CRAB, Areas.VAULT_JELLY],
     rewards: 2.5,
   },
@@ -60,6 +64,7 @@ const shardInfos: ShardInfo[] = [
   {
     offset: Duration.fromObject({ hours: 3, minutes: 30 }),
     noShardDays: [3, 4],
+    lastShardInterval: Duration.fromObject({ hour: 4 }),
     areas: [Areas.PRAIRIE_ISLAND, Areas.FOREST_SUNNY, Areas.VALLEY_HERMIT, Areas.WASTELAND_ARK, Areas.VAULT_JELLY],
     rewards: 3.5,
   },
@@ -155,7 +160,18 @@ export function getShardData(date: DateTime): ShardData | null {
   }
 
   const occurrences: ShardOccurrence[] = Array.from({ length: isRedShard ? totalRedShards : totalBlackShards }, (_, index) => {
-    const offset = firstInstant.plus(Duration.fromMillis(interval.toMillis() * index));
+    // check if this is the last red shard occurence
+    // as interval between 3rd and 4th red shard varies depending on the red shard type
+    const isLastAndRed = isRedShard && index === totalRedShards - 1;
+
+    let offset;
+    if (isLastAndRed) {
+      offset = firstInstant
+        .plus(Duration.fromMillis(interval.toMillis() * (index - 1)))
+        .plus(shard.lastShardInterval ?? interval);
+    } else {
+      offset = firstInstant.plus(Duration.fromMillis(interval.toMillis() * index));
+    }
 
     return {
       skyChange: offset.plus(skyChangeOffset),
