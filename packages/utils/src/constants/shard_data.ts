@@ -44,7 +44,7 @@ export interface ShardMusic {
 const shardInfos: ShardInfo[] = [
   // light red shard
   {
-    offset: Duration.fromObject({ hours: 7, minutes: 40 }),
+    offset: Duration.fromObject({ hours: 1, minutes: 40 }),
     noShardDays: [1, 2],
     areas: [Areas.PRAIRIE_CAVE, Areas.FOREST_END, Areas.VALLEY_DREAMS, Areas.WASTELAND_GRAVEYARD, Areas.VAULT_JELLY],
     rewards: 2.0,
@@ -78,12 +78,17 @@ const shardInfos: ShardInfo[] = [
   },
 ];
 
+// variables
+const totalRedShards = 4;
+const totalBlackShards = 3;
+
 const blackShardInterval = Duration.fromObject({ hours: 8 });
 const redShardInterval = Duration.fromObject({ hours: 6 });
 
 const skyChangeOffset = Duration.fromObject({ minutes: -32, seconds: -10 });
 const shardLandOffset = Duration.fromObject({ minutes: 8, seconds: 40 });
-const shardEndOffset = Duration.fromObject({ hours: 4 });
+const blackShardEndOffset = Duration.fromObject({ hours: 4 });
+const redShardEndOffset = Duration.fromObject({ hours: 3 });
 
 const blackShardMusic = "An Abrupt Premonition";
 const blackShardMusicLink = "https://open.spotify.com/track/11FRruXhXnDJtZUsQyLXjP?si=c3fa48ba2e2e4e6e";
@@ -149,14 +154,14 @@ export function getShardData(date: DateTime): ShardData | null {
     firstInstant = firstInstant.plus({ hour: firstInstant.isInDST ? -1 : 1 });
   }
 
-  const occurrences: ShardOccurrence[] = Array.from({ length: 3 }, (_, index) => {
+  const occurrences: ShardOccurrence[] = Array.from({ length: isRedShard ? totalRedShards : totalBlackShards }, (_, index) => {
     const offset = firstInstant.plus(Duration.fromMillis(interval.toMillis() * index));
 
     return {
       skyChange: offset.plus(skyChangeOffset),
       gateShard: offset,
       shardLand: offset.plus(shardLandOffset),
-      shardEnd: offset.plus(shardEndOffset),
+      shardEnd: offset.plus(isRedShard ? redShardEndOffset : blackShardEndOffset),
     };
   });
 
