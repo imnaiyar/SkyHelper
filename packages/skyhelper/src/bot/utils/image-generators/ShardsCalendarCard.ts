@@ -282,12 +282,12 @@ function drawCell(
   ctx.font = font(18, FONT_NAME);
   ctx.fillStyle = "#bdb6cc";
   ctx.textAlign = "left";
-  const [t1, t2, t3] = data.timings;
+  const [t1, t2, t3, t4] = data.timings;
   if (t1) {
     ctx.fillText(t2 ? `${t1}   ${t2}` : t1, x + pad, y + 110);
   }
   if (t3) {
-    ctx.fillText(t3, x + pad, y + 134);
+    ctx.fillText(t4 ? `${t3}  ${t4}` : t3, x + pad, y + 134);
   }
 }
 // #endregion
